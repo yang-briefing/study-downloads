@@ -24,7 +24,7 @@ function render(){
   `<div class="card"><div><div class="name">${f.name}</div><div class="meta">${f.subject} · ${f.date} · ${fmt(f.size)}<br>${f.desc||''}</div></div>`+
   `<a class="dl" href="${encodeURI(f.path)}" download>下载</a></div>`).join(''):'<p>没有匹配的文件</p>';
 }
-fetch('files.json?v='+Date.now()).then(r=>r.json()).then(d=>{
+Promise.allSettled(['files.json?v='+Date.now(),'https://cdn.jsdelivr.net/gh/yang-briefing/study-downloads@main/files.json?v='+Date.now(),'https://yang-briefing.github.io/study-downloads/files.json?v='+Date.now()].map(u=>fetch(u).then(r=>r.json()))).then(rs=>{const ds=rs.filter(r=>r.status==='fulfilled').map(r=>r.value);if(!ds.length)throw 0;const d=ds.sort((a,b)=>(b.updated||'').localeCompare(a.updated||'')||b.files.length-a.files.length)[0];
  ALL=d.files;
  const subs=['全部',...new Set(ALL.map(f=>f.subject))];
  document.getElementById('chips').innerHTML=subs.map(s=>`<span class="chip${s==='全部'?' on':''}" onclick="SUBJ='${s}';document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.textContent==='${s}'));render()">${s}</span>`).join('');
